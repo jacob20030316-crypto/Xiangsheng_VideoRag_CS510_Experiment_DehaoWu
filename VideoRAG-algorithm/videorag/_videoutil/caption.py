@@ -19,13 +19,20 @@ def segment_caption(video_name, video_path, segment_index2name, transcripts, seg
         model = AutoModel.from_pretrained('./MiniCPM-V-2_6-int4', trust_remote_code=True)
         tokenizer = AutoTokenizer.from_pretrained('./MiniCPM-V-2_6-int4', trust_remote_code=True)
         model.eval()
-        
+
+        caption_lang = os.environ.get("VIDEORAG_CAPTION_LANGUAGE", "English")
+
         with VideoFileClip(video_path) as video:
             for index in tqdm(segment_index2name, desc=f"Captioning Video {video_name}"):
                 frame_times = segment_times_info[index]["frame_times"]
                 video_frames = encode_video(video, frame_times)
                 segment_transcript = transcripts[index]
-                query = f"The transcript of the current video:\n{segment_transcript}.\nNow provide a description (caption) of the video in English."
+                query = (
+                    f"The transcript of the current video:\n{segment_transcript}.\n"
+                    f"Now provide a description (caption) of the video in {caption_lang}. "
+                    f"Include the left person and the right person separately, what they wear, "
+                    f"any visible facial details (e.g. band-aids, glasses), and their actions."
+                )
                 msgs = [{'role': 'user', 'content': video_frames + [query]}]
                 params = {}
                 params["use_image_id"] = False
@@ -70,7 +77,14 @@ def retrieved_segment_caption(caption_model, caption_tokenizer, refine_knowledge
         video_frames = encode_video(video, frame_times)
         segment_transcript = video_segments._data[video_name][index]["transcript"]
         # query = f"The transcript of the current video:\n{segment_transcript}.\nGiven a question: {query}, you have to extract relevant information from the video and transcript for answering the question."
-        query = f"The transcript of the current video:\n{segment_transcript}.\nNow provide a very detailed description (caption) of the video in English and extract relevant information about: {refine_knowledge}'"
+        caption_lang = os.environ.get("VIDEORAG_CAPTION_LANGUAGE", "English")
+        query = (
+            f"The transcript of the current video:\n{segment_transcript}.\n"
+            f"Now provide a very detailed description (caption) of the video in {caption_lang} "
+            f"and extract relevant information about: {refine_knowledge}. "
+            f"Describe the left person and the right person separately, what they wear, "
+            f"any visible facial details (e.g. band-aids, glasses), and their actions."
+        )
         msgs = [{'role': 'user', 'content': video_frames + [query]}]
         params = {}
         params["use_image_id"] = False

@@ -26,7 +26,7 @@ For each pair of related entities, extract the following information:
 - relationship_strength: a numeric score indicating strength of the relationship between the source entity and target entity
  Format each relationship as ("relationship"{tuple_delimiter}<source_entity>{tuple_delimiter}<target_entity>{tuple_delimiter}<relationship_description>{tuple_delimiter}<relationship_strength>)
 
-3. Return output in English as a single list of all the entities and relationships identified in steps 1 and 2. Use **{record_delimiter}** as the list delimiter.
+3. Return output as a single list of all the entities and relationships identified in steps 1 and 2. Use **{record_delimiter}** as the list delimiter. IMPORTANT: entity_name and entity_description MUST be in the SAME language as the source text (e.g. if the source is Chinese, entity_name and descriptions must be in Chinese). Keep entity_type in English (one of the provided types).
 
 4. When finished, output {completion_delimiter}
 
@@ -115,6 +115,7 @@ Given one or two entities, and a list of descriptions, all related to the same e
 Please concatenate all of these into a single, comprehensive description. Make sure to include information collected from all the descriptions.
 If the provided descriptions are contradictory, please resolve the contradictions and provide a single, coherent summary.
 Make sure it is written in third person, and include the entity names so we the have full context.
+IMPORTANT: Write the summary in the SAME language as the input descriptions (e.g. if descriptions are in Chinese, write the summary in Chinese).
 
 #######
 -Data-
